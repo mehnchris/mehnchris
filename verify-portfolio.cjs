@@ -12,10 +12,18 @@ const {pathToFileURL} = require('url');
   for(const file of files){
    await page.goto(pathToFileURL(path.resolve(file)).href);
    await page.evaluate(()=>document.fonts.ready);
+   await page.locator('img[loading="lazy"]').evaluateAll(images => images.forEach(image => image.loading = 'eager'));
+   await page.evaluate(() => Promise.all([...document.images].map(image => image.decode().catch(() => {}))));
+   const contact = page.locator('.header-contact');
+   if(!await contact.isVisible() || await contact.getAttribute('href') !== 'mailto:chrisdawolo@gmail.com') throw Error('Missing direct contact action');
+   await page.evaluate(() => window.scrollTo(0, 1400));
+   if((await contact.boundingBox()).y < 0) throw Error('Contact action scrolled away');
+   await page.evaluate(() => window.scrollTo(0, 0));
    const result=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,images:[...document.images].every(i=>i.complete&&i.naturalWidth>0),links:[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))}));
    if(result.overflow||!result.images)throw Error(`${file} at ${width}: ${JSON.stringify(result)}`);
    for(const link of result.links){if(!/^(https?:|mailto:)/.test(link)){const [target,hash]=link.split('#');if(target&&!fs.existsSync(target))throw Error('Missing '+target);if(!target&&hash&&!(await page.locator('[id="'+hash+'"]').count()))throw Error('Missing anchor '+link)}}
    if(file==='index.html'&&[1440,390].includes(width)){fs.mkdirSync('tmp',{recursive:true});await page.screenshot({path:`tmp/portfolio-${width}.png`,fullPage:true});}
+   if(file==='chrisFootball.html'&&[1440,390].includes(width)) await page.screenshot({path:`tmp/football-${width}.png`,fullPage:true});
   }
  }
  await page.goto(pathToFileURL(path.resolve('index.html')).href);

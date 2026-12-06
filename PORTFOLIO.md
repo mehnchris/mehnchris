@@ -10,4 +10,6 @@ With Playwright available to Node and Microsoft Edge installed, run `node verify
 
 The resume supports Print / save as PDF. Contact links open email.
 
+The December visual update uses `refresh.css` and `motion.js`. The sticky header offers direct email contact on all screen sizes. `content/approach.html` and `content/football.html` hold the coding-process section and football story; the generator reads both. New optimized portraits and editorial images live in `assets/`; original photos are preserved. Motion respects reduced-motion settings, and content remains visible without JavaScript.
+
 `portfolio_extras.py` adds the Benda CPR Services case study and homepage photo gallery during generation. Their styles are in `extras.css`. The gallery uses optimized WebP copies of five original photos, supports buttons, left/right arrow keys and touch swipes, and intentionally does not autoplay. Its behavior is in `gallery.js`.
